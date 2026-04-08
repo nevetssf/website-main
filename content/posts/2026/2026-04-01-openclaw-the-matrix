@@ -25,11 +25,15 @@ So I went in search of a more capapble model. Anything with less than 24G seemed
 
 *big models hosted in random places*
 
-The number of hosting services is huge. Since I'm just getting things set up, I went in search of a model with a good reputation that was cheaper than the $1/1M inbound tokens of 
+The number of hosting services is huge. Since I'm just getting things set up, I went in search of a model with a good reputation that was cheaper than the $1/1M that Haiku costs. I set up a test framework to send a variety tool queries to a bunch of models and eventually settled on Kimi-K2.5. 
+
+The new problem was that almost none of the hosts have have clear privacy policies. Everything I send to the models in the context windows is in plain text, and everything sent back to OpenClaw is interpreted. I looked back through some of the logs and saw odd statemnts in the context window like "exec ..." with a bunch  of Chinese characters and decides the host matters. I'm currently using together.ai. but there's got to be a market for model hosts with really transparent privacy policies in countries who enforce them.  
 
 *local models to the rescue?*
 
 I've got a DGX Spark at home for other projects, but finidng a model that coudl fit in the Spark, was decently fast, and could handle tool calls turned out to be a trifecta of misery. I've run through them all and tried countless quantization schemes. Just when I thought I'd gotten it working, out would come deceptive hallucinations. 
+
+So far none of the models that would fit on the DGX Spark have been capable enough to handle 
 
 
 
