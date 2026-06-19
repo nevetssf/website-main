@@ -25,15 +25,35 @@ So I went in search of a more capapble model. Anything with less than 24G seemed
 
 *big models hosted in random places*
 
-The number of hosting services is huge. Since I'm just getting things set up, I went in search of a model with a good reputation that was cheaper than the $1/1M that Haiku costs. I set up a test framework to send a variety tool queries to a bunch of models and eventually settled on Kimi-K2.5. 
+The number of hosting services is huge. Since I'm just getting things set up, I went in search of a model with a good reputation that was cheaper than the $1/1M that Haiku costs. I set up a test framework to send a variety tool queries to a bunch of models and eventually settled on Kimi-K2.5.
 
-The new problem was that almost none of the hosts have have clear privacy policies. Everything I send to the models in the context windows is in plain text, and everything sent back to OpenClaw is interpreted. I looked back through some of the logs and saw odd statemnts in the context window like "exec ..." with a bunch  of Chinese characters and decides the host matters. I'm currently using together.ai. but there's got to be a market for model hosts with really transparent privacy policies in countries who enforce them.  
+The new problem was that almost none of the hosts have have clear privacy policies. Everything I send to the models in the context windows is in plain text, and everything sent back to OpenClaw is interpreted. I looked back through some of the logs and saw odd statemnts in the context window like "exec ..." with a bunch  of Chinese characters and decides the host matters. I'm currently using together.ai. but there's got to be a market for model hosts with really transparent privacy policies in countries who enforce them.
 
 *local models to the rescue?*
 
 I've got a DGX Spark at home for other projects, but finidng a model that coudl fit in the Spark, was decently fast, and could handle tool calls turned out to be a trifecta of misery. I've run through them all and tried countless quantization schemes. Just when I thought I'd gotten it working, out would come deceptive hallucinations. 
 
-So far none of the models that would fit on the DGX Spark have been capable enough to handle 
+So far none of the models that would fit on the DGX Spark have been capable enough to handle
 
+*here's the current setup*
 
+- **boulder-claw** — Intel i3-10110U mini-PC, 14GB RAM, Ubuntu. The always-on machine; runs the OpenClaw gateway natively as a Node process (port 18789). No Docker.
+- **Obsidian sync** — runs continuously on boulder-claw, keeping the journal in sync across devices.
+- **Signal** — the front-end; how I text Memento during the day.
+- **DGX Spark** — GB10 Blackwell, 128GB unified memory. The model host; does all the heavy lifting:
+    - **LLM** — Qwen3.6-35B-A3B, NVFP4 quant, 256K context, served via vLLM (`dgx-spark:8001`)
+    - **Speech-to-text** — whisper-large-v3-turbo (`dgx-spark:8770`)
+    - **Text-to-speech** — kokoro (`dgx-spark:8771`)
+    - **LM Studio** (`dgx-spark:1234`) — hosts the supporting models:
+        - **Image / vision** — qwen2-vl-7b-instruct
+        - **Embeddings** — text-embedding-qwen3-embedding-4b and text-embedding-nomic-embed-text-v1.5
+        - (also has qwen3.6-27b and gpt-oss-120b loaded as alternate LLMs)
+- **Cloud fallback models** — Anthropic Haiku and a series of other realtively inexpensive models
+- **Image captioning** — Anthropic Claude Sonnet (the film-noir photo captions).
+- **Web search** — exa.
+- **Databases** (all in the Obsidian vault):
+    - **Journal** — Markdown files in Obsidian, per-day tags and location, plus a vector-embedding DB (`vault-embed.db`) for semantic search across entries
+    - **People** — SQLite (`people.db`), queried via a skill
+    - **Cellar** — separate SQLite DB (`cellar.db`) for the wine cellar
+- **Cron** — nightly "Memory Dreaming" job at 3am Pacific that distills the day into long-term memory.
 
